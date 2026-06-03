@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scaffolding Bid Finder</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --card: #1a1d24;
+    --card-hover: #222631;
+    --border: #2a2f3a;
+    --text: #e6e8ec;
+    --muted: #8b919e;
+    --hot: #ff4d4f;
+    --strong: #ffa940;
+    --look: #52c41a;
+    --accent: #4d94ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5; padding: 24px;
+  }
+  header { max-width: 1100px; margin: 0 auto 24px; }
+  h1 { font-size: 24px; font-weight: 700; }
+  .meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .controls {
+    max-width: 1100px; margin: 0 auto 20px; display: flex; gap: 12px; flex-wrap: wrap;
+  }
+  select, input {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px; font-size: 14px;
+  }
+  .grid { max-width: 1100px; margin: 0 auto; display: grid; gap: 12px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; cursor: pointer; transition: background .15s, transform .15s;
+    display: block; text-decoration: none; color: inherit;
+  }
+  .card:hover { background: var(--card-hover); transform: translateY(-1px); }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .title { font-size: 16px; font-weight: 600; flex: 1; }
+  .tier {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    white-space: nowrap; letter-spacing: .03em;
+  }
+  .tier.HOT { background: rgba(255,77,79,.15); color: var(--hot); }
+  .tier.STRONG { background: rgba(255,169,64,.15); color: var(--strong); }
+  .tier-LOOK { background: rgba(82,196,26,.15); color: var(--look); }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .row b { color: var(--text); font-weight: 500; }
+  .matched { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    font-size: 11px; background: rgba(77,148,255,.12); color: var(--accent);
+    padding: 2px 8px; border-radius: 6px;
+  }
+  .empty { text-align: center; color: var(--muted); padding: 60px 20px; }
+  .empty code { background: var(--card); padding: 2px 6px; border-radius: 4px; }
+  .section { max-width: 1100px; margin: 0 auto 32px; }
+  .section-head {
+    display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .section-head h2 { font-size: 18px; font-weight: 700; }
+  .section-head .count { font-size: 13px; color: var(--muted); }
+  .section-head .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .section-head .dot.sam { background: var(--accent); }
+  .section-head .dot.grants { background: #b478ff; }
+  .section-note { font-size: 12px; color: var(--muted); margin-bottom: 14px; margin-top: -6px; }
+  .section-empty { color: var(--muted); font-size: 14px; padding: 16px 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Scaffolding Bid Finder</h1>
+  <div class="meta" id="meta">Loading…</div>
+</header>
+
+<div class="controls">
+  <select id="tierFilter">
+    <option value="">All tiers</option>
+    <option value="HOT">HOT</option>
+    <option value="STRONG">STRONG</option>
+    <option value="WORTH A LOOK">Worth a look</option>
+  </select>
+  <select id="stateFilter"><option value="">All states</option></select>
+  <input id="search" placeholder="Search title / agency…" style="flex:1; min-width:200px;">
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <span class="dot sam"></span>
+    <h2>SAM.gov Contracts</h2>
+    <span class="count" id="samCount"></span>
+  </div>
+  <div class="section-note">Direct federal solicitations — work he can bid on now.</div>
+  <div class="grid" id="samGrid"></div>
+</div>
+
+
+<script>
+let ALL = [];
+
+function fmtDate(d) {
+  if (!d) return "—";
+  const dt = new Date(d);
+  return isNaN(dt) ? d : dt.toLocaleDateString();
+}
+
+function cardHTML(b) {
+  return `
+    <a class="card" href="${b.link||'#'}" target="_blank" rel="noopener">
+      <div class="card-top">
+        <div class="title">${b.title || 'Untitled opportunity'}</div>
+        <span class="tier ${b.tier==='WORTH A LOOK'?'tier-LOOK':b.tier}">${b.tier} · ${b.score}</span>
+      </div>
+      <div class="row">
+        <span><b>Agency:</b> ${b.agency || '—'}</span>
+        <span><b>State:</b> ${b.state || '—'}</span>
+        ${b.naics?`<span><b>NAICS:</b> ${b.naics}</span>`:''}
+        <span><b>Deadline:</b> ${fmtDate(b.deadline)}</span>
+      </div>
+      ${(b.matched&&b.matched.length)?`<div class="matched">${b.matched.slice(0,8).map(m=>`<span class="chip">${m}</span>`).join('')}</div>`:''}
+    </a>`;
+}
+
+function passesFilters(b) {
+  const tier = document.getElementById('tierFilter').value;
+  const state = document.getElementById('stateFilter').value;
+  const q = document.getElementById('search').value.toLowerCase();
+  if (tier && b.tier !== tier) return false;
+  if (state && b.state !== state) return false;
+  if (q && !((b.title||"")+" "+(b.agency||"")).toLowerCase().includes(q)) return false;
+  return true;
+}
+
+function render() {
+  const rows = ALL.filter(passesFilters).filter(b => (b.source||'sam') === 'sam');
+  document.getElementById('samGrid').innerHTML = rows.length
+    ? rows.map(cardHTML).join('')
+    : '<div class="section-empty">No contracts match the current filters.</div>';
+  document.getElementById('samCount').textContent =
+    `${rows.length} opportunit${rows.length===1?'y':'ies'}`;
+}
+
+function populateStates() {
+  const sel = document.getElementById('stateFilter');
+  const states = [...new Set(ALL.map(b=>b.state).filter(Boolean))].sort();
+  states.forEach(s => {
+    const o = document.createElement('option'); o.value=s; o.textContent=s; sel.appendChild(o);
+  });
+}
+
+['tierFilter','stateFilter','search'].forEach(id =>
+  document.getElementById(id).addEventListener('input', render));
+
+fetch('bids.json')
+  .then(r => r.json())
+  .then(data => {
+    ALL = data.bids || [];
+    document.getElementById('meta').textContent =
+      `${data.count} scaffolding-relevant opportunities · generated ${fmtDate(data.generated)}`;
+    populateStates();
+    render();
+  })
+  .catch(() => {
+    document.getElementById('meta').textContent = 'No bids.json found yet.';
+    document.getElementById('samGrid').innerHTML =
+      '<div class="empty">Run the scrapers first to generate <code>bids.json</code>, then refresh.</div>';
+  });
+</script>
+</body>
+</html>

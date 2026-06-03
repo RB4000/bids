@@ -1,0 +1,26 @@
+{
+  "generated": "2026-06-03T14:11:59.556787+00:00",
+  "count": 1,
+  "bids": [
+    {
+      "uid": "sam:534782b1d2d24504b583cd4b9f9ba5cc",
+      "title": "SCAFFOLDING FOR NAVAL SHIPS/VESSELS",
+      "agency": "DEPT OF DEFENSE.DEPT OF THE NAVY.NAVSEA.REGIONAL MAINTENANCE CENTER.SOUTHEAST REGIONAL MAINT CENTER",
+      "naics": "238990",
+      "type": "Sources Sought",
+      "posted": "2026-05-04",
+      "deadline": "2026-05-26T12:00:00-04:00",
+      "state": "FL",
+      "link": "https://sam.gov/opp/534782b1d2d24504b583cd4b9f9ba5cc/view",
+      "source": "sam",
+      "score": 20,
+      "tier": "HOT",
+      "matched": [
+        "scaffold",
+        "scaffolding"
+      ],
+      "first_seen": "2026-06-03T14:06:25.783834+00:00",
+      "last_seen": "2026-06-03T14:06:25.783834+00:00"
+    }
+  ]
+}
